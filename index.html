@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Harsha's E-Commerce (Orders & Tracking)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* small timeline styles */
+    .timeline {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-top: 0.5rem;
+    }
+    .timeline:before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #e5e7eb;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.25rem;
+      padding-left: 1rem;
+    }
+    .timeline-item .dot {
+      position: absolute;
+      left: -2px;
+      top: 0.15rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: white;
+      border: 3px solid #3b82f6; /* blue */
+    }
+    .timeline-item.done .dot {
+      background: #10b981; /* green */
+      border-color: #10b981;
+    }
+    .timeline-item.cancelled .dot {
+      background: #ef4444; /* red */
+      border-color: #ef4444;
+    }
+    .small-muted { color: #6b7280; font-size: 0.9rem; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-blue-600 text-white py-4 shadow">
+    <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
+      <h1 class="text-2xl font-bold">Harsha's E-Commerce</h1>
+      <div id="header-controls" class="space-x-4">
+        <!-- dynamic buttons injected -->
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto p-4">
+
+    <!-- Register -->
+    <section id="register-section" class="max-w-md mx-auto mt-8 bg-white p-6 rounded-lg shadow">
+      <h2 class="text-2xl font-semibold mb-4 text-center">Register</h2>
+      <input id="reg-name" type="text" placeholder="Full Name" class="border p-2 w-full mb-3 rounded" />
+      <input id="reg-phone" type="text" placeholder="Phone Number (10 digits)" class="border p-2 w-full mb-3 rounded" />
+      <input id="reg-email" type="email" placeholder="Email (must end with @gmail.com)" class="border p-2 w-full mb-3 rounded" />
+      <input id="reg-password" type="password" placeholder="Password (Upper + Lowercase)" class="border p-2 w-full mb-3 rounded" />
+      <button onclick="registerUser()" class="bg-blue-600 text-white px-4 py-2 rounded w-full">Register</button>
+      <p class="text-center mt-3 text-sm">Already have an account? <span class="text-blue-600 cursor-pointer" onclick="showLogin()">Login</span></p>
+      <p class="text-center mt-2 text-sm">Admin? <span class="text-red-600 cursor-pointer" onclick="showAdminLogin()">Login as Admin</span></p>
+    </section>
+
+    <!-- Login -->
+    <section id="login-section" class="hidden max-w-md mx-auto mt-8 bg-white p-6 rounded-lg shadow">
+      <h2 class="text-2xl font-semibold mb-4 text-center">Login</h2>
+      <input id="login-email" type="email" placeholder="Email" class="border p-2 w-full mb-3 rounded" />
+      <input id="login-password" type="password" placeholder="Password" class="border p-2 w-full mb-3 rounded" />
+      <button onclick="loginUser()" class="bg-green-600 text-white px-4 py-2 rounded w-full">Login</button>
+      <p class="text-center mt-3 text-sm">Don't have an account? <span class="text-blue-600 cursor-pointer" onclick="showRegister()">Register</span></p>
+      <p class="text-center mt-2 text-sm">Admin? <span class="text-red-600 cursor-pointer" onclick="showAdminLogin()">Login as Admin</span></p>
+    </section>
+
+    <!-- Admin Login -->
+    <section id="admin-login" class="hidden max-w-md mx-auto mt-8 bg-white p-6 rounded-lg shadow">
+      <h2 class="text-2xl font-semibold mb-4 text-center text-red-600">Admin Login</h2>
+      <input id="admin-username" type="text" placeholder="Admin Username" class="border p-2 w-full mb-3 rounded" />
+      <input id="admin-password" type="password" placeholder="Password" class="border p-2 w-full mb-3 rounded" />
+      <button onclick="loginAdmin()" class="bg-red-600 text-white px-4 py-2 rounded w-full">Login as Admin</button>
+      <p class="text-center mt-3 text-sm">Back to <span class="text-blue-600 cursor-pointer" onclick="showLogin()">Customer Login</span></p>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="admin-dashboard" class="hidden mt-8 bg-white p-6 rounded-lg shadow">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-blue-700">Admin Dashboard — Orders</h2>
+        <div>
+          <button onclick="exportOrders()" class="bg-indigo-600 text-white px-3 py-1 rounded mr-2">Export JSON</button>
+          <button onclick="logoutAdmin()" class="bg-red-600 text-white px-3 py-1 rounded">Logout</button>
+        </div>
+      </div>
+      <div id="orders-list" class="space-y-4"></div>
+    </section>
+
+    <!-- Shop -->
+    <section id="shop-section" class="hidden mt-8">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-semibold">Products</h2>
+        <div class="space-x-2">
+          <button onclick="showMyOrders()" class="bg-blue-500 text-white px-3 py-1 rounded">My Orders</button>
+          <button id="logout-btn" onclick="logoutCustomer()" class="bg-red-500 text-white px-3 py-1 rounded hidden">Logout</button>
+        </div>
+      </div>
+      <div id="products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- My Orders (Customer) -->
+    <section id="my-orders" class="hidden mt-8 bg-white p-6 rounded-lg shadow">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-blue-700">My Orders</h2>
+        <button onclick="backToShop()" class="bg-blue-600 text-white px-3 py-1 rounded">Back to Shop</button>
+      </div>
+      <div id="user-orders-list" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Floating Cart Button -->
+  <div id="cart-btn" class="hidden fixed bottom-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg cursor-pointer" onclick="toggleCart()">
+    🛒 Cart (<span id="cart-count">0</span>)
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cart" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded-lg w-96 max-h-[80vh] overflow-y-auto">
+      <h2 class="text-xl font-bold mb-4">Your Cart</h2>
+      <ul id="cart-items" class="space-y-2"></ul>
+      <p class="mt-4 font-semibold">Total: ₹<span id="cart-total">0</span></p>
+      <div class="mt-4 flex justify-between">
+        <button onclick="openPurchase()" class="bg-green-500 text-white px-4 py-2 rounded">Purchase</button>
+        <button onclick="toggleCart()" class="bg-red-500 text-white px-4 py-2 rounded">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase Modal -->
+  <div id="purchase" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded-lg w-96">
+      <h2 class="text-xl font-bold mb-4">Enter Details</h2>
+      <input id="purchase-phone" type="text" placeholder="Phone Number" class="border p-2 w-full mb-3 rounded" />
+      <textarea id="purchase-address" placeholder="Delivery Address" class="border p-2 w-full mb-3 rounded"></textarea>
+      <button onclick="placeOrder()" class="bg-green-600 text-white px-4 py-2 rounded w-full">Place Order</button>
+      <button onclick="closePurchase()" class="mt-3 bg-red-500 text-white px-4 py-2 rounded w-full">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Order Timeline Modal (view) -->
+  <div id="timeline-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded-lg w-96 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">Order Timeline</h3>
+        <button onclick="closeTimeline()" class="text-sm text-gray-500">Close</button>
+      </div>
+      <div id="timeline-content"></div>
+      <div id="timeline-actions" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Order Success Toast -->
+  <div id="order-success" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded shadow-lg z-50">
+    🎉 Order Placed Successfully!
+  </div>
+
+<script>
+/* ---------------------------
+   Data: products (20 items)
+   --------------------------- */
+const products = [
+  { name: 'Aurora Wireless Headphones', price: 499, image: 'https://images.mobilefun.co.uk/graphics/450pixelp/84708.jpg' },
+  { name: 'Slate Backpack', price: 1299, image: 'https://rukminim2.flixcart.com/image/480/640/xif0q/backpack/4/i/6/9-slate-2-0-01-12-atslate01blue2023-backpack-american-tourister-original-imagu6nt88srggcd.jpeg?q=90' },
+  { name: 'Lumen Desk Lamp', price: 899, image: 'https://cdn.thewirecutter.com/wp-content/media/2022/04/desk-lamp-2048px-4856-2x1-1.jpg?auto=webp&quality=75&crop=1.91:1&width=1200' },
+  { name: 'Nimbus Running Shoes', price: 1999, image: 'https://m.media-amazon.com/images/I/613VphhtD6L._AC_UY1000_.jpg' },
+  { name: 'Orbit Phone Stand', price: 299, image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWV1Ndm4f6Y3NgnKtncuQ9__shsoHng49ytA&s' },
+  { name: 'Terra Plant Pot', price: 2599, image: 'https://media.landmarkshops.in/cdn-cgi/image/h=750,w=750,q=85,fit=cover/homecentre/1000015316800-1000015316799_01-2100.jpg' },
+  { name: 'Pulse Fitness Band', price: 3599, image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-lSLkTxLAzMUdSJmrtpTizt7zcH4wVesDCA&s' },
+  { name: 'Canvas Sneakers', price: 2199, image: 'https://www.sanfrissco.com/cdn/shop/files/VI015BLACK_1_800x.jpg?v=1757595539' },
+  { name: 'Eclipse Sunglasses', price: 999, image: 'https://www.eyewearlabs.com/cdn/shop/files/35_01b34ca0-8804-499b-8ff5-8f52106fcd2c.png?v=1753424696' },
+  { name: 'Crisp Ceramic Mug', price: 699, image: 'https://i.etsystatic.com/5849556/r/il/467887/4214932806/il_570xN.4214932806_3zmu.jpg' },
+  { name: 'Auric Bluetooth Speaker', price: 1499, image: 'https://trueview.co.in/wp-content/uploads/2023/06/T29989-AE-2.webp' },
+  { name: 'Nomad Travel Kit', price: 799, image: 'https://m.media-amazon.com/images/I/71ofK2B5jcL._AC_UF1000,1000_QL80_.jpg' },
+  { name: 'Frost Knit Scarf', price: 1099, image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWOJhFb5vONKzFjd22rnAVeojysDjc76wyZn-rpN-ULYcPPnzfc9AYEhRZF4gvVPm1reY&usqp=CAU' },
+  { name: 'Glide Wireless Mouse', price: 499, image: 'https://m.media-amazon.com/images/I/51ZrASR0MVL._AC_UF1000,1000_QL80_.jpg' },
+  { name: 'Book', price: 1899, image: 'https://i.ebayimg.com/images/g/fYAAAOSwAMJlzyii/s-l1200.jpg' },
+  { name: 'verve yoga mat', price: 999, image: 'https://www.manduka.com/cdn/shop/files/111011Z30-Mats-PRO71-VERVE-01.jpg?v=1742938628&width=1500' },
+  { name: 'Blanket', price: 2599, image: 'https://m.media-amazon.com/images/I/71gFTQe35sL.jpg' },
+  { name: 'Luxe Ceramic Vase', price: 899, image: 'https://www.decordoers.in/cdn/shop/files/Arc_Elegance_Ceramic_Vase_-_Decor_Doers.jpg?v=1737698926&width=1946' },
+  { name: 'Beacon Key Organizer', price: 499, image: 'https://assets.myntassets.com/dpr_1.5,q_30,w_400,c_limit,fl_progressive/assets/images/2178793/2017/10/16/11508136139414-ExclusiveLane-Madhubani-Hand-Paint-Key-Holder-591508136139289-1.jpg' },
+  { name: 'Pulse Insulated Bottle', price: 999, image: 'https://cdn.shopify.com/s/files/1/0632/2526/6422/files/3jfpvqmjsoorwhy1aokn3qs0wzqt.jpg?v=1752934712' }
+];
+
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let orders = JSON.parse(localStorage.getItem('orders')) || []; // all orders
+// user is saved under 'user' in localStorage
+// admin credentials are fixed: admin / admin123
+
+/* ---------------------------
+   Utility helpers
+   --------------------------- */
+function saveOrders() {
+  localStorage.setItem('orders', JSON.stringify(orders));
+}
+function generateOrderId() {
+  return 'ORD' + Date.now().toString(36).toUpperCase().slice(-8);
+}
+function generateCourierRef() {
+  const rand = Math.floor(Math.random() * 900000000) + 100000000;
+  return `Ekart Logistics - FMPC${rand}`;
+}
+function formatDateTime(dt) {
+  const d = new Date(dt);
+  // Example format: Sun, 13th Jul '25 - 3:13pm
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const day = d.getDate();
+  const daySuffix = (n => {
+    if (n%10==1 && n!=11) return 'st';
+    if (n%10==2 && n!=12) return 'nd';
+    if (n%10==3 && n!=13) return 'rd';
+    return 'th';
+  })(day);
+  const dayName = dayNames[d.getDay()];
+  const month = months[d.getMonth()];
+  const yearShort = String(d.getFullYear()).slice(-2);
+  let hours = d.getHours();
+  const ampm = hours >= 12 ? 'pm' : 'am';
+  hours = hours % 12; hours = hours ? hours : 12;
+  const minutes = d.getMinutes().toString().padStart(2,'0');
+  return `${dayName}, ${day}${daySuffix} ${month} '${yearShort} - ${hours}:${minutes}${ampm}`;
+}
+
+/* ---------------------------
+   Registration & Login
+   --------------------------- */
+function registerUser() {
+  const name = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value.trim();
+
+  const phoneRegex = /^[0-9]{10}$/;
+  const passRegex = /^(?=.*[a-z])(?=.*[A-Z]).{6,}$/;
+  const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+
+  if (!name || !phone || !email || !password) return alert("All fields required!");
+  if (!phoneRegex.test(phone)) return alert("Phone must be 10 digits only!");
+  if (!gmailRegex.test(email)) return alert("Email must end with @gmail.com!");
+  if (!passRegex.test(password)) return alert("Password must contain uppercase and lowercase letters!");
+
+  localStorage.setItem('user', JSON.stringify({ name, phone, email, password }));
+  alert("Registration successful! Please login now.");
+  showLogin();
+}
+
+function loginUser() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value.trim();
+  const user = JSON.parse(localStorage.getItem('user'));
+
+  if (!user) return alert("No registered user found!");
+  if (user.email === email && user.password === password) {
+    alert("Login successful!");
+    showShop();
+    renderHeaderForUser();
+  } else {
+    alert("Invalid email or password!");
+  }
+}
+
+function logoutCustomer() {
+  // keep user registered, just hide shop and show login
+  document.getElementById('shop-section').classList.add('hidden');
+  document.getElementById('my-orders').classList.add('hidden');
+  document.getElementById('register-section').classList.add('hidden');
+  document.getElementById('login-section').classList.remove('hidden');
+  document.getElementById('cart-btn').classList.add('hidden');
+  document.getElementById('logout-btn').classList.add('hidden');
+  renderHeaderDefault();
+}
+
+/* ---------------------------
+   Admin login and actions
+   --------------------------- */
+function showAdminLogin() {
+  hideAllSections();
+  document.getElementById('admin-login').classList.remove('hidden');
+}
+
+function loginAdmin() {
+  const username = document.getElementById('admin-username').value.trim();
+  const password = document.getElementById('admin-password').value.trim();
+  if (username === "admin" && password === "admin123") {
+    alert("Admin login successful!");
+    document.getElementById('admin-login').classList.add('hidden');
+    showAdminDashboard();
+    renderHeaderForAdmin();
+  } else {
+    alert("Invalid admin credentials!");
+  }
+}
+
+function logoutAdmin() {
+  document.getElementById('admin-dashboard').classList.add('hidden');
+  renderHeaderDefault();
+  showLogin();
+}
+
+function exportOrders() {
+  const dataStr = JSON.stringify(orders, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'orders.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------------------
+   UI helpers & Rendering
+   --------------------------- */
+function hideAllSections() {
+  document.getElementById('register-section').classList.add('hidden');
+  document.getElementById('login-section').classList.add('hidden');
+  document.getElementById('admin-login').classList.add('hidden');
+  document.getElementById('admin-dashboard').classList.add('hidden');
+  document.getElementById('shop-section').classList.add('hidden');
+  document.getElementById('my-orders').classList.add('hidden');
+  document.getElementById('cart').classList.add('hidden');
+  document.getElementById('purchase').classList.add('hidden');
+}
+
+function showLogin() {
+  hideAllSections();
+  document.getElementById('login-section').classList.remove('hidden');
+  renderHeaderDefault();
+}
+
+function showRegister() {
+  hideAllSections();
+  document.getElementById('register-section').classList.remove('hidden');
+  renderHeaderDefault();
+}
+
+function showShop() {
+  hideAllSections();
+  document.getElementById('shop-section').classList.remove('hidden');
+  document.getElementById('cart-btn').classList.remove('hidden');
+  document.getElementById('logout-btn').classList.remove('hidden');
+  renderProducts();
+  updateCartUI();
+}
+
+function showAdminDashboard() {
+  hideAllSections();
+  document.getElementById('admin-dashboard').classList.remove('hidden');
+  renderOrdersAdmin();
+}
+
+/* Header dynamic controls */
+function renderHeaderDefault() {
+  const hdr = document.getElementById('header-controls');
+  hdr.innerHTML = `<button class="text-sm text-white underline" onclick="showLogin()">Customer Login</button>
+                   <button class="text-sm text-white underline ml-2" onclick="showAdminLogin()">Admin</button>`;
+}
+function renderHeaderForUser() {
+  const user = JSON.parse(localStorage.getItem('user'));
+  const hdr = document.getElementById('header-controls');
+  hdr.innerHTML = `<span class="text-sm">Hi, ${user.name}</span>
+                   <button class="text-sm text-white ml-3 underline" onclick="showMyOrders()">My Orders</button>
+                   <button class="text-sm text-white ml-3 underline" onclick="logoutCustomer()">Logout</button>`;
+}
+function renderHeaderForAdmin() {
+  const hdr = document.getElementById('header-controls');
+  hdr.innerHTML = `<span class="text-sm">Admin</span>
+                   <button class="text-sm text-white ml-3 underline" onclick="showAdminDashboard()">Dashboard</button>
+                   <button class="text-sm text-white ml-3 underline" onclick="logoutAdmin()">Logout</button>`;
+}
+
+/* ---------------------------
+   Products & Cart UI
+   --------------------------- */
+function renderProducts() {
+  const container = document.getElementById('products');
+  container.innerHTML = products.map((p, i) => `
+    <div class="bg-white p-4 rounded-lg shadow transition">
+      <img src="${p.image}" class="h-48 w-full object-cover rounded">
+      <h3 class="text-lg font-semibold mt-2">${p.name}</h3>
+      <p class="text-blue-600 font-bold">₹${p.price}</p>
+      <button onclick="addToCart(${i})" class="mt-2 bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">Add to Cart</button>
+    </div>
+  `).join('');
+}
+
+function addToCart(i) {
+  cart.push(products[i]);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartUI();
+}
+
+function removeItemFromCart(i) {
+  cart.splice(i, 1);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const cartItems = document.getElementById('cart-items');
+  const countEl = document.getElementById('cart-count');
+  const totalEl = document.getElementById('cart-total');
+  cart = JSON.parse(localStorage.getItem('cart')) || cart;
+  countEl.innerText = cart.length;
+  const total = cart.reduce((s, it) => s + it.price, 0);
+  if (cartItems) {
+    cartItems.innerHTML = cart.length === 0 ? '<li class="text-gray-500">Your cart is empty</li>' :
+      cart.map((item, i) => `<li class="flex justify-between border-b pb-2">
+        <span>${item.name}</span>
+        <div class="flex items-center space-x-2">
+          <span class="text-sm font-semibold">₹${item.price}</span>
+          <button onclick="removeItemFromCart(${i})" class="text-red-500 text-sm">Remove</button>
+        </div>
+      </li>`).join('');
+  }
+  if (totalEl) totalEl.innerText = total;
+}
+
+/* Cart modal */
+function toggleCart() {
+  document.getElementById('cart').classList.toggle('hidden');
+  updateCartUI();
+}
+function openPurchase() {
+  document.getElementById('cart').classList.add('hidden');
+  document.getElementById('purchase').classList.remove('hidden');
+}
+function closePurchase() {
+  document.getElementById('purchase').classList.add('hidden');
+}
+
+/* ---------------------------
+   Order creation & timeline
+   --------------------------- */
+function placeOrder() {
+  const phone = document.getElementById('purchase-phone').value.trim();
+  const address = document.getElementById('purchase-address').value.trim();
+  const phoneRegex = /^[0-9]{10}$/;
+  if (!phoneRegex.test(phone)) return alert("Enter valid 10-digit phone!");
+  if (!address) return alert("Please enter address!");
+
+  const user = JSON.parse(localStorage.getItem('user')) || { name: 'Guest', phone };
+  const total = cart.reduce((s, it) => s + it.price, 0);
+  const orderId = generateOrderId();
+  const courierRef = generateCourierRef();
+
+  // Build timeline with realistic offsets:
+  //  - Order Placed: now
+  //  - Seller processed: + 1 hour
+  //  - Picked up by courier: + 6 hours
+  //  - Shipped: + 7 hours
+  //  - Delivered: initially pending (admin or simulated later)
+  const now = new Date();
+  const timeline = [];
+
+  // Helper to add minutes
+  function addMinutes(base, mins) {
+    return new Date(base.getTime() + mins * 60000).toISOString();
+  }
+
+  // Add statuses
+  timeline.push({ status: 'Order Confirmed', note: "Your Order has been placed.", time: now.toISOString(), state: 'done' });
+  timeline.push({ status: 'Seller processed your order', note: "Seller has processed your order.", time: addMinutes(now, 60), state: 'pending' });
+  timeline.push({ status: 'Picked up by delivery partner', note: "Your item has been picked up by delivery partner.", time: addMinutes(now, 360), state: 'pending' });
+  timeline.push({ status: 'Shipped', note: `Your item has been shipped. ${courierRef}`, time: addMinutes(now, 420), state: 'pending' });
+  // final delivered/cancelled will be set by admin or remain pending
+  timeline.push({ status: 'Delivered', note: "Your item has been delivered.", time: addMinutes(now, 720), state: 'pending' });
+
+  const order = {
+    id: orderId,
+    courierRef,
+    customerEmail: user.email || null,
+    name: user.name || 'Guest',
+    phone,
+    address,
+    total,
+    items: [...cart],
+    timeline,
+    createdAt: now.toISOString(),
+    status: 'Order Confirmed' // current visible status
+  };
+
+  orders.push(order);
+  saveOrders();
+
+  // clear cart
+  cart = [];
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartUI();
+  document.getElementById('purchase').classList.add('hidden');
+  showOrderSuccess();
+  // after placing order, show My Orders (customer)
+  showMyOrders();
+}
+
+/* Small toast */
+function showOrderSuccess() {
+  const el = document.getElementById('order-success');
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+/* ---------------------------
+   Admin: render orders & actions
+   --------------------------- */
+function renderOrdersAdmin() {
+  const container = document.getElementById('orders-list');
+  orders = JSON.parse(localStorage.getItem('orders')) || orders;
+  if (!orders || orders.length === 0) {
+    container.innerHTML = `<p class="text-center text-gray-500">No orders yet.</p>`;
+    return;
+  }
+  container.innerHTML = orders.slice().reverse().map((o, idx) => {
+    // show most recent first; calculate display index
+    const displayIndex = orders.length - idx;
+    return `
+      <div class="border p-4 rounded-lg shadow">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="font-bold text-lg mb-1">Order #${o.id}</h3>
+            <p class="small-muted mb-1">Placed: ${formatDateTime(o.createdAt)}</p>
+            <p><strong>Name:</strong> ${o.name}</p>
+            <p><strong>Phone:</strong> ${o.phone}</p>
+            <p><strong>Address:</strong> ${o.address}</p>
+            <p><strong>Courier:</strong> ${o.courierRef}</p>
+            <p class="mt-2"><strong>Total:</strong> ₹${o.total}</p>
+            <p class="mt-2"><strong>Items:</strong></p>
+            <ul class="list-disc list-inside">
+              ${o.items.map(it => `<li>${it.name} - ₹${it.price}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="text-right space-y-2">
+            <p class="font-semibold">Status:</p>
+            <p class="px-3 py-1 rounded ${o.status === 'Delivered' ? 'bg-green-100 text-green-800' : (o.status === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800')}">${o.status}</p>
+            <button onclick="viewTimeline('${o.id}', true)" class="mt-2 bg-blue-600 text-white px-3 py-1 rounded">View Timeline</button>
+            <button onclick="markDelivered('${o.id}')" class="mt-2 bg-green-600 text-white px-3 py-1 rounded">Mark Delivered</button>
+            <button onclick="cancelOrderAdmin('${o.id}')" class="mt-2 bg-red-600 text-white px-3 py-1 rounded">Cancel Order</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* Admin actions */
+function findOrderById(id) {
+  orders = JSON.parse(localStorage.getItem('orders')) || orders;
+  return orders.find(o => o.id === id);
+}
+
+function markDelivered(id) {
+  const order = findOrderById(id);
+  if (!order) return alert('Order not found');
+  // set timeline items up to Delivered as done
+  order.timeline.forEach(t => {
+    if (t.status === 'Delivered') {
+      t.state = 'done';
+      order.status = 'Delivered';
+    } else {
+      // if earlier than delivered: mark done
+      t.state = 'done';
+    }
+  });
+  saveOrders();
+  renderOrdersAdmin();
+  alert('Order marked Delivered.');
+}
+
+function cancelOrderAdmin(id) {
+  const order = findOrderById(id);
+  if (!order) return alert('Order not found');
+  // set final status cancelled
+  order.timeline.forEach(t => {
+    t.state = (t.status === 'Delivered') ? t.state : (t.status === 'Order Confirmed' ? t.state : 'cancelled');
+  });
+  order.status = 'Cancelled';
+  // append a cancel timeline item
+  order.timeline.push({ status: 'Cancelled', note: 'Your order was cancelled.', time: new Date().toISOString(), state: 'cancelled' });
+  saveOrders();
+  renderOrdersAdmin();
+  alert('Order cancelled.');
+}
+
+/* ---------------------------
+   Customer: My Orders view
+   --------------------------- */
+function showMyOrders() {
+  hideAllSections();
+  document.getElementById('my-orders').classList.remove('hidden');
+  document.getElementById('cart-btn').classList.remove('hidden');
+  renderUserOrders();
+}
+
+function backToShop() {
+  document.getElementById('my-orders').classList.add('hidden');
+  document.getElementById('shop-section').classList.remove('hidden');
+}
+
+function renderUserOrders() {
+  const container = document.getElementById('user-orders-list');
+  const user = JSON.parse(localStorage.getItem('user'));
+  if (!user) {
+    container.innerHTML = `<p class="text-center text-gray-500">Please login to view your orders.</p>`;
+    return;
+  }
+  orders = JSON.parse(localStorage.getItem('orders')) || orders;
+  const userOrders = orders.filter(o => o.customerEmail === user.email || o.name === user.name);
+  if (userOrders.length === 0) {
+    container.innerHTML = `<p class="text-center text-gray-500">You have no orders yet.</p>`;
+    return;
+  }
+  container.innerHTML = userOrders.slice().reverse().map(o => `
+    <div class="border p-4 rounded-lg shadow">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 class="font-semibold text-lg mb-1">Order #${o.id}</h3>
+          <p class="small-muted">Placed: ${formatDateTime(o.createdAt)}</p>
+          <p class="mt-1"><strong>Total:</strong> ₹${o.total}</p>
+          <p class="mt-1"><strong>Courier:</strong> ${o.courierRef}</p>
+          <p class="mt-2"><strong>Items:</strong></p>
+          <ul class="list-disc list-inside">
+            ${o.items.map(it => `<li>${it.name} - ₹${it.price}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="text-right">
+          <p class="font-semibold">Status:</p>
+          <p class="px-3 py-1 rounded ${o.status === 'Delivered' ? 'bg-green-100 text-green-800' : (o.status === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800')}">${o.status}</p>
+          <button onclick="viewTimeline('${o.id}', false)" class="mt-2 bg-blue-600 text-white px-3 py-1 rounded">View Timeline</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ---------------------------
+   Timeline modal: view & render
+   --------------------------- */
+function viewTimeline(orderId, isAdminView) {
+  const order = findOrderById(orderId);
+  if (!order) return alert('Order not found');
+  const content = document.getElementById('timeline-content');
+  const actions = document.getElementById('timeline-actions');
+  // build timeline HTML
+  content.innerHTML = `
+    <p class="small-muted mb-2"><strong>Order:</strong> ${order.id}</p>
+    <p class="small-muted mb-2"><strong>Courier:</strong> ${order.courierRef}</p>
+    <div class="timeline">
+      ${order.timeline.map(t => {
+        const cls = t.state === 'done' ? 'done' : (t.state === 'cancelled' ? 'cancelled' : '');
+        return `
+          <div class="timeline-item ${cls}">
+            <div class="dot"></div>
+            <div class="ml-4">
+              <div class="font-semibold">${t.status}</div>
+              <div class="small-muted">${formatDateTime(t.time)}</div>
+              <div class="mt-1">${t.note || ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  // build actions (if admin allow mark delivered / cancel)
+  actions.innerHTML = '';
+  if (isAdminView) {
+    actions.innerHTML = `
+      <div class="flex space-x-2">
+        <button onclick="markDelivered('${order.id}'); closeTimeline(); showAdminDashboard();" class="bg-green-600 text-white px-3 py-1 rounded">Mark Delivered</button>
+        <button onclick="cancelOrderAdmin('${order.id}'); closeTimeline(); showAdminDashboard();" class="bg-red-600 text-white px-3 py-1 rounded">Cancel Order</button>
+      </div>
+    `;
+  } else {
+    // customer view: if status not delivered or cancelled, show nothing; else show info
+    if (order.status === 'Delivered') {
+      actions.innerHTML = `<div class="text-green-700 font-semibold">Order delivered ✅</div>`;
+    } else if (order.status === 'Cancelled') {
+      actions.innerHTML = `<div class="text-red-700 font-semibold">Order cancelled ❌</div>`;
+    } else {
+      actions.innerHTML = `<div class="text-yellow-700 font-semibold">Order is in progress</div>`;
+    }
+  }
+
+  document.getElementById('timeline-modal').classList.remove('hidden');
+}
+
+function closeTimeline() {
+  document.getElementById('timeline-modal').classList.add('hidden');
+}
+
+/* ---------------------------
+   Init: show login & render header
+   --------------------------- */
+function init() {
+  // initial UI: if user logged in show shop, else show login
+  const user = JSON.parse(localStorage.getItem('user'));
+  const adminMode = false;
+  renderHeaderDefault();
+  if (user) {
+    // show login screen and let them login manually OR we could auto-login
+    showLogin();
+  } else {
+    showRegister();
+  }
+  // render products (for quick preview)
+  renderProducts();
+  updateCartUI();
+}
+
+init();
+
+</script>
+</body>
+</html>
